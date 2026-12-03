@@ -25,6 +25,30 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Marca de agua sutil en el fondo */
+    .watermark {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 0;
+      user-select: none;
+    }
+
+    .watermark span {
+      font-size: clamp(1.5rem, 4.2vw, 3.2rem);
+      font-weight: 800;
+      color: rgba(15, 23, 42, 0.045);
+      transform: rotate(-22deg);
+      text-align: center;
+      white-space: nowrap;
+      letter-spacing: 0.04em;
     }
 
     .container {
@@ -32,6 +56,8 @@
       width: 100%;
       margin: 0 auto;
       flex: 1;
+      position: relative;
+      z-index: 1;
     }
 
     header {
@@ -43,7 +69,7 @@
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 16px;
+      gap: 20px;
       margin-bottom: 24px;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
     }
@@ -61,7 +87,7 @@
     }
 
     .logos img {
-      height: 54px;
+      height: 58px;
       width: auto;
       object-fit: contain;
       border-radius: 8px;
@@ -80,10 +106,24 @@
       font-weight: 500;
     }
 
+    .right-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
     .actions {
       display: flex;
       gap: 10px;
       flex-wrap: wrap;
+    }
+
+    .eslogan-header {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.02em;
     }
 
     button, a.btn {
@@ -168,42 +208,19 @@
     }
 
     .info-box strong { color: var(--text); }
-
-    .status {
-      margin-top: 12px;
-      font-size: 0.82rem;
-      color: var(--muted);
-      text-align: right;
-    }
-
-    footer {
-      max-width: 1040px;
-      width: 100%;
-      margin: 32px auto 0;
-      padding-top: 18px;
-      border-top: 1px solid var(--border);
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
-
-    footer .eslogan {
-      font-weight: 700;
-      color: #0f172a;
-      font-size: 1rem;
-      letter-spacing: 0.02em;
-    }
   </style>
 </head>
 <body>
+  <div class="watermark" aria-hidden="true">
+    <span>Elaborado por Ing. Christian Yahir</span>
+  </div>
+
   <div class="container">
     <header>
       <div class="brand">
         <div class="logos">
-          <!-- Logo de la carrera -->
           <img src="logo-carrera.png" alt="Logo Ingeniería en Energías Renovables" onerror="this.style.display='none'" />
-          <!-- Logo de la institución -->
-          <img src="logo-institucion.png" alt="Logo Institución" onerror="this.style.display='none'" />
+          <img src="logo-institucion.png" alt="Logo UPCH" onerror="this.style.display='none'" />
         </div>
         <div>
           <h1>Monitor Meteorológico de la UPCH en Tiempo Real</h1>
@@ -211,12 +228,14 @@
         </div>
       </div>
 
-      <div class="actions">
-        <button id="btn-actualizar">Actualizar ahora</button>
-        <!-- Reemplaza TU_CORREO@ejemplo.com por el correo de contacto -->
-        <a class="btn btn-primary" href="mailto:estacion.upch.ier@gmail.com">
-          Correo de contacto
-        </a>
+      <div class="right-panel">
+        <div class="actions">
+          <button id="btn-actualizar">Actualizar ahora</button>
+          <a class="btn btn-primary" href="mailto:estacion.upch.ier@gmail.com?subject=Informacion%20y%20datos%20-%20Monitor%20Meteorologico%20UPCH&body=Hola%2C%20me%20gustaria%20solicitar%20informacion%20o%20datos%20de%20la%20estacion%20meteorologica.">
+            Correo de contacto
+          </a>
+        </div>
+        <div class="eslogan-header">Ingeniería en Energías Renovables</div>
       </div>
     </header>
 
@@ -225,18 +244,10 @@
     <section class="info-box">
       <strong>Contacto e información:</strong> Para solicitar información adicional o registros de la estación meteorológica, comunícate directamente a través del botón <strong>Correo de contacto</strong>.
     </section>
-
-    <p class="status" id="estado"></p>
   </div>
 
-  <footer>
-    <div class="eslogan">Ingeniería en Energías Renovables</div>
-  </footer>
-
   <script>
-    // 1. Pega aquí la URL de tu implementación de Google Apps Script (doGet)
     const API_URL = "https://script.google.com/macros/s/AKfycbxGL-0Q2iV2CS-KMV0c-zDK-Enz0T5A2GcjiAvg67aI81C_XVZFG1TtC5UyWZzTsDLl/exec";
-    // Actualización automática cada 2 minutos (120000 ms)
     const INTERVALO_MS = 120000;
 
     const CAMPOS = [
@@ -284,21 +295,19 @@
     }
 
     async function cargarUltimoDato() {
-      const estadoEl = document.getElementById("estado");
-      estadoEl.textContent = "Actualizando lectura...";
-
       try {
         const resp = await fetch(API_URL, { cache: "no-store" });
         const data = await resp.json();
 
         if (data.status === "ok" && data.latest) {
           renderizarTarjetas(data.latest);
-          estadoEl.textContent = `Actualización automática cada 2 min • Última consulta: ${new Date().toLocaleTimeString()}`;
         } else {
-          estadoEl.textContent = data.message || "No se encontraron datos recientes.";
+          document.getElementById("ultima-lectura").textContent =
+            data.message || "No se encontraron datos recientes.";
         }
       } catch (err) {
-        estadoEl.textContent = "Error al consultar los datos. Verifica la conexión o la URL.";
+        document.getElementById("ultima-lectura").textContent =
+          "Error al consultar los datos.";
       }
     }
 

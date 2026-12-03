@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monitor Meteorológico</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --border: #334155;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 { font-size: 1.5rem; }
+    .meta { color: var(--muted); font-size: 0.9rem; }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button, a.btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    button:hover, a.btn:hover {
+      border-color: var(--accent);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .label {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 6px;
+    }
+
+    .value {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .status {
+      margin-top: 18px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Monitor Meteorológico en Tiempo Real</h1>
+        <div class="meta" id="ultima-lectura">Esperando datos...</div>
+      </div>
+      <div class="actions">
+        <button id="btn-actualizar">Actualizar ahora</button>
+        <!-- Cambia el href por el enlace de tu Google Sheets histórico -->
+        <a class="btn" id="link-historicos" href="https://docs.google.com/spreadsheets/d/13F2OlxhKeU4VKgcSeJjn6hs9bUh6XdgjEsECUXkVXqg/edit?usp=sharing" target="_blank" rel="noopener">
+          Ver históricos
+        </a>
+      </div>
+    </header>
+
+    <main class="grid" id="tarjetas"></main>
+    <p class="status" id="estado"></p>
+  </div>
+
+  <script>
+    // 1. Pega aquí la URL de tu implementación de Google Apps Script (doGet)
+    const API_URL = "https://script.google.com/macros/s/AKfycbxGL-0Q2iV2CS-KMV0c-zDK-Enz0T5A2GcjiAvg67aI81C_XVZFG1TtC5UyWZzTsDLl/exec";
+    // Intervalo de actualización automática en milisegundos (ej. 60000 = 1 minuto)
+    const INTERVALO_MS = 60000;
+
+    const CAMPOS = [
+      { key: "temp_out_c", label: "Temp OUT", unit: "°C" },
+      { key: "hum_out_pct", label: "Hum OUT", unit: "%" },
+      { key: "irradiancia_wm2", label: "Irradiancia", unit: "W/m²" },
+      { key: "indice_uv", label: "Índice UV", unit: "" },
+      { key: "vel_viento_ms", label: "Vel. de Viento", unit: "m/s" },
+      { key: "dir_viento_deg", label: "Dirección Viento", unit: "°" },
+      { key: "pluvial_mm", label: "Pluvial", unit: "mm" },
+      { key: "presion_hpa", label: "Presión", unit: "hPa" },
+      { key: "temp_in_c", label: "Temp IN", unit: "°C" },
+      { key: "hum_in_pct", label: "Hum IN", unit: "%" }
+    ];
+
+    function renderizarTarjetas(latest) {
+      const cont = document.getElementById("tarjetas");
+      cont.innerHTML = "";
+
+      CAMPOS.forEach(campo => {
+        const raw = latest[campo.key];
+        const displayVal = (raw === "" || raw === null || raw === undefined)
+          ? "--"
+          : `${raw}${campo.unit ? " " + campo.unit : ""}`;
+
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="label">${campo.label}</div>
+          <div class="value">${displayVal}</div>
+        `;
+        cont.appendChild(card);
+      });
+
+      document.getElementById("ultima-lectura").textContent =
+        `Último registro: ${latest.fecha_local || ""} ${latest.hora_local || ""} (Hoja: ${latest.hoja || "-"})`;
+    }
+
+    async function cargarUltimoDato() {
+      const estadoEl = document.getElementById("estado");
+      estadoEl.textContent = "Consultando última lectura...";
+
+      try {
+        const resp = await fetch(API_URL, { cache: "no-store" });
+        const data = await resp.json();
+
+        if (data.status === "ok" && data.latest) {
+          renderizarTarjetas(data.latest);
+          estadoEl.textContent = `Actualizado correctamente a las ${new Date().toLocaleTimeString()}.`;
+        } else {
+          estadoEl.textContent = data.message || "No se encontraron datos recientes.";
+        }
+      } catch (err) {
+        estadoEl.textContent = "Error al consultar los datos. Verifica la URL de Apps Script y sus permisos.";
+      }
+    }
+
+    document.getElementById("btn-actualizar").addEventListener("click", cargarUltimoDato);
+
+    cargarUltimoDato();
+    setInterval(cargarUltimoDato, INTERVALO_MS);
+  </script>
+</body>
+</html>

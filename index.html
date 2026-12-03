@@ -29,13 +29,13 @@
       overflow-x: hidden;
     }
 
-    /* Opción 1: Marca de agua sutil repetida de la institución en el fondo */
+    /* Marca de agua sutil repetida de la institución en el fondo */
     .watermark-bg {
       position: fixed;
       inset: -30%;
       pointer-events: none;
       display: grid;
-      grid-template-columns: repeat(3, minmax(260px, 1fr));
+      grid-template-columns: repeat(3, minmax(220px, 1fr));
       gap: 64px 48px;
       align-content: center;
       justify-items: center;
@@ -85,12 +85,20 @@
       display: flex;
       align-items: center;
       gap: 16px;
+      min-width: 0;
+      flex: 1 1 420px;
+    }
+
+    .brand-text {
+      min-width: 0;
+      flex: 1;
     }
 
     .logos {
       display: flex;
       align-items: center;
       gap: 10px;
+      flex-shrink: 0;
     }
 
     .logos img {
@@ -104,13 +112,15 @@
       font-size: 1.45rem;
       color: #0f172a;
       font-weight: 700;
+      overflow-wrap: break-word;
     }
 
     .meta {
       color: var(--muted);
       font-size: 0.92rem;
-      margin-top: 2px;
+      margin-top: 4px;
       font-weight: 500;
+      overflow-wrap: break-word;
     }
 
     .actions {
@@ -119,7 +129,7 @@
       flex-wrap: wrap;
     }
 
-    /* Opción C: Franja inferior dentro de la tarjeta superior */
+    /* Franja inferior dentro de la tarjeta superior */
     .header-banner {
       margin: 0 -24px;
       padding: 10px 24px;
@@ -142,6 +152,9 @@
       font-weight: 600;
       cursor: pointer;
       transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     button:hover, a.btn:hover {
@@ -215,7 +228,7 @@
 
     .info-box strong { color: var(--text); }
 
-    /* Opción 1: Firma visible y limpia al final */
+    /* Firma visible y limpia al final */
     footer {
       max-width: 1040px;
       width: 100%;
@@ -236,6 +249,70 @@
     footer .autor {
       font-weight: 700;
       color: #334155;
+    }
+
+    /* Ajustes específicos para teléfonos / pantallas pequeñas */
+    @media (max-width: 640px) {
+      body {
+        padding: 14px 12px;
+      }
+
+      header {
+        padding: 16px 16px 0;
+        border-radius: 14px;
+      }
+
+      .header-top {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+        padding-bottom: 16px;
+      }
+
+      .brand {
+        flex-direction: column;
+        align-items: flex-start;
+        flex: none;
+        gap: 12px;
+      }
+
+      .logos img {
+        height: 48px;
+      }
+
+      h1 {
+        font-size: 1.2rem;
+        line-height: 1.25;
+      }
+
+      .meta {
+        font-size: 0.86rem;
+      }
+
+      .actions {
+        width: 100%;
+      }
+
+      .actions button,
+      .actions a.btn {
+        flex: 1 1 auto;
+      }
+
+      .header-banner {
+        margin: 0 -16px;
+        padding: 10px 16px;
+        font-size: 0.92rem;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .watermark-bg {
+        grid-template-columns: repeat(2, minmax(160px, 1fr));
+        gap: 44px 24px;
+      }
     }
   </style>
 </head>
@@ -260,7 +337,7 @@
             <img src="logo-carrera.png" alt="Logo Ingeniería en Energías Renovables" onerror="this.style.display='none'" />
             <img src="logo-institucion.png" alt="Logo UPCH" onerror="this.style.display='none'" />
           </div>
-          <div>
+          <div class="brand-text">
             <h1>Monitor Meteorológico de la UPCH en Tiempo Real</h1>
             <div class="meta" id="ultima-lectura">Esperando datos...</div>
           </div>

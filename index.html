@@ -3,45 +3,82 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Monitor Meteorológico</title>
+  <title>Monitor Meteorológico de la UPCH</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --border: #334155;
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0f766e;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: 24px;
+      padding: 24px 16px;
       line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
     }
 
     .container {
-      max-width: 960px;
+      max-width: 1040px;
+      width: 100%;
       margin: 0 auto;
+      flex: 1;
     }
 
     header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 24px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 16px;
       margin-bottom: 24px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
     }
 
-    h1 { font-size: 1.5rem; }
-    .meta { color: var(--muted); font-size: 0.9rem; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .logos {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logos img {
+      height: 54px;
+      width: auto;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+
+    h1 {
+      font-size: 1.45rem;
+      color: #0f172a;
+      font-weight: 700;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-top: 2px;
+      font-weight: 500;
+    }
 
     .actions {
       display: flex;
@@ -50,90 +87,176 @@
     }
 
     button, a.btn {
-      background: var(--card);
+      background: var(--surface);
       color: var(--text);
-      border: 1px solid var(--border);
-      padding: 8px 14px;
-      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      padding: 9px 16px;
+      border-radius: 10px;
       text-decoration: none;
       font-size: 0.9rem;
+      font-weight: 600;
       cursor: pointer;
+      transition: all 0.15s ease;
     }
 
     button:hover, a.btn:hover {
-      border-color: var(--accent);
+      background: #f8fafc;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    a.btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    a.btn-primary:hover {
+      background: #115e59;
+      color: #ffffff;
     }
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 16px;
     }
 
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
+      border-radius: 14px;
+      padding: 18px 20px;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.03);
+      transition: transform 0.15s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
     }
 
     .label {
-      color: var(--muted);
       font-size: 0.85rem;
-      margin-bottom: 6px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      opacity: 0.8;
+      margin-bottom: 8px;
     }
 
     .value {
-      font-size: 1.35rem;
-      font-weight: 700;
-      color: var(--accent);
+      font-size: 1.65rem;
+      font-weight: 800;
     }
 
-    .status {
-      margin-top: 18px;
-      font-size: 0.85rem;
+    /* Colores por variable */
+    .c-amarillo { background: #fef3c7; color: #78350f; border-color: #fde68a; }
+    .c-azul-claro { background: #e0f2fe; color: #0c4a6e; border-color: #bae6fd; }
+    .c-rojo { background: #fee2e2; color: #7f1d1d; border-color: #fecaca; }
+    .c-azul-fuerte { background: #dbeafe; color: #1e3a8a; border-color: #93c5fd; }
+    .c-aqua { background: #ccfbf1; color: #134e4a; border-color: #99f6e4; }
+    .c-gris { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
+    .c-morado { background: #f3e8ff; color: #581c87; border-color: #e9d5ff; }
+
+    .info-box {
+      margin-top: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
       color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .info-box strong { color: var(--text); }
+
+    .status {
+      margin-top: 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    footer {
+      max-width: 1040px;
+      width: 100%;
+      margin: 32px auto 0;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    footer .eslogan {
+      font-weight: 700;
+      color: #0f172a;
+      font-size: 1rem;
+      letter-spacing: 0.02em;
     }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <div>
-        <h1>Monitor Meteorológico en Tiempo Real</h1>
-        <div class="meta" id="ultima-lectura">Esperando datos...</div>
+      <div class="brand">
+        <div class="logos">
+          <!-- Logo de la carrera -->
+          <img src="logo-carrera.png" alt="Logo Ingeniería en Energías Renovables" onerror="this.style.display='none'" />
+          <!-- Logo de la institución -->
+          <img src="logo-institucion.png" alt="Logo Institución" onerror="this.style.display='none'" />
+        </div>
+        <div>
+          <h1>Monitor Meteorológico de la UPCH en Tiempo Real</h1>
+          <div class="meta" id="ultima-lectura">Esperando datos...</div>
+        </div>
       </div>
+
       <div class="actions">
         <button id="btn-actualizar">Actualizar ahora</button>
-        <!-- Cambia el href por el enlace de tu Google Sheets histórico -->
-        <a class="btn" id="link-historicos" href="https://docs.google.com/spreadsheets/d/13F2OlxhKeU4VKgcSeJjn6hs9bUh6XdgjEsECUXkVXqg/edit?usp=sharing" target="_blank" rel="noopener">
-          Ver históricos
+        <!-- Reemplaza TU_CORREO@ejemplo.com por el correo de contacto -->
+        <a class="btn btn-primary" href="mailto:estacion.upch.ier@gmail.com">
+          Correo de contacto
         </a>
       </div>
     </header>
 
     <main class="grid" id="tarjetas"></main>
+
+    <section class="info-box">
+      <strong>Contacto e información:</strong> Para solicitar información adicional o registros de la estación meteorológica, comunícate directamente a través del botón <strong>Correo de contacto</strong>.
+    </section>
+
     <p class="status" id="estado"></p>
   </div>
+
+  <footer>
+    <div class="eslogan">Ingeniería en Energías Renovables</div>
+  </footer>
 
   <script>
     // 1. Pega aquí la URL de tu implementación de Google Apps Script (doGet)
     const API_URL = "https://script.google.com/macros/s/AKfycbxGL-0Q2iV2CS-KMV0c-zDK-Enz0T5A2GcjiAvg67aI81C_XVZFG1TtC5UyWZzTsDLl/exec";
-    // Intervalo de actualización automática en milisegundos (ej. 60000 = 1 minuto)
-    const INTERVALO_MS = 60000;
+    // Actualización automática cada 2 minutos (120000 ms)
+    const INTERVALO_MS = 120000;
 
     const CAMPOS = [
-      { key: "temp_out_c", label: "Temp OUT", unit: "°C" },
-      { key: "hum_out_pct", label: "Hum OUT", unit: "%" },
-      { key: "irradiancia_wm2", label: "Irradiancia", unit: "W/m²" },
-      { key: "indice_uv", label: "Índice UV", unit: "" },
-      { key: "vel_viento_ms", label: "Vel. de Viento", unit: "m/s" },
-      { key: "dir_viento_deg", label: "Dirección Viento", unit: "°" },
-      { key: "pluvial_mm", label: "Pluvial", unit: "mm" },
-      { key: "presion_hpa", label: "Presión", unit: "hPa" },
-      { key: "temp_in_c", label: "Temp IN", unit: "°C" },
-      { key: "hum_in_pct", label: "Hum IN", unit: "%" }
+      { key: "irradiancia_wm2", label: "Irradiancia", unit: "W/m²", color: "c-amarillo" },
+      { key: "vel_viento_ms", label: "Vel. de Viento", unit: "m/s", color: "c-azul-claro" },
+      { key: "dir_viento_deg", label: "Dirección Viento", unit: "°", color: "c-azul-claro" },
+      { key: "temp_out_c", label: "Temp OUT", unit: "°C", color: "c-rojo" },
+      { key: "temp_in_c", label: "Temp IN", unit: "°C", color: "c-rojo" },
+      { key: "hum_out_pct", label: "Hum OUT", unit: "%", color: "c-azul-fuerte" },
+      { key: "hum_in_pct", label: "Hum IN", unit: "%", color: "c-azul-fuerte" },
+      { key: "pluvial_mm", label: "Pluvial", unit: "mm", color: "c-aqua" },
+      { key: "presion_hpa", label: "Presión", unit: "hPa", color: "c-gris" },
+      { key: "indice_uv", label: "Índice UV", unit: "", color: "c-morado" }
     ];
+
+    function formatearHora(horaStr) {
+      if (!horaStr) return "";
+      const partes = String(horaStr).split(":");
+      return partes.length >= 2 ? `${partes[0]}:${partes[1]}` : horaStr;
+    }
 
     function renderizarTarjetas(latest) {
       const cont = document.getElementById("tarjetas");
@@ -146,7 +269,7 @@
           : `${raw}${campo.unit ? " " + campo.unit : ""}`;
 
         const card = document.createElement("div");
-        card.className = "card";
+        card.className = `card ${campo.color}`;
         card.innerHTML = `
           <div class="label">${campo.label}</div>
           <div class="value">${displayVal}</div>
@@ -154,13 +277,15 @@
         cont.appendChild(card);
       });
 
+      const fecha = latest.fecha_local || "";
+      const hora = formatearHora(latest.hora_local);
       document.getElementById("ultima-lectura").textContent =
-        `Último registro: ${latest.fecha_local || ""} ${latest.hora_local || ""} (Hoja: ${latest.hoja || "-"})`;
+        `Último registro: ${fecha} a las ${hora} hrs`;
     }
 
     async function cargarUltimoDato() {
       const estadoEl = document.getElementById("estado");
-      estadoEl.textContent = "Consultando última lectura...";
+      estadoEl.textContent = "Actualizando lectura...";
 
       try {
         const resp = await fetch(API_URL, { cache: "no-store" });
@@ -168,12 +293,12 @@
 
         if (data.status === "ok" && data.latest) {
           renderizarTarjetas(data.latest);
-          estadoEl.textContent = `Actualizado correctamente a las ${new Date().toLocaleTimeString()}.`;
+          estadoEl.textContent = `Actualización automática cada 2 min • Última consulta: ${new Date().toLocaleTimeString()}`;
         } else {
           estadoEl.textContent = data.message || "No se encontraron datos recientes.";
         }
       } catch (err) {
-        estadoEl.textContent = "Error al consultar los datos. Verifica la URL de Apps Script y sus permisos.";
+        estadoEl.textContent = "Error al consultar los datos. Verifica la conexión o la URL.";
       }
     }
 
